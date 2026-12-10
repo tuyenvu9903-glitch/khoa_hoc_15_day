@@ -222,7 +222,12 @@ span.cuelab { display: inline-block; margin-left: .35em; font: 700 12px/1.4 var(
 @media print { .examtabs { display: none; } }
 .examtabs .sep { width: 1px; align-self: stretch; background: #2a3a58; margin: 2px 10px; flex: none; }
 </style>
-<nav class="examtabs" aria-label="Chọn kỳ thi"><div class="in"><span class="lb">Kỳ thi:</span><a href="ccar-f-mock-exam.html">CCAR-F</a><a href="ccdv-f-mock-exam.html">CCDV-F</a><a href="ccdv-p-mock-exam.html" aria-current="page">CCDV-P</a><a href="ccar-p-mock-exam.html">CCAR-P</a><a href="ccao-f-mock-exam.html">CCAO-F</a><span class="sep"></span><span class="lb">CCDV-P:</span><a href="ccdv-p-mock-exam.html" aria-current="page">Thi thử</a><a href="on-tap-ccdvp-140.html">Khóa ôn 140 câu</a></div></nav>
+<nav class="examtabs" aria-label="Chọn kỳ thi"><div class="in"><span class="lb">Kỳ thi:</span><a href="ccar-f-mock-exam.html">CCAR-F</a><a href="ccdv-f-mock-exam.html">CCDV-F</a><a href="ccdv-p-mock-exam.html" aria-current="page">CCDV-P</a><a href="ccar-p-mock-exam.html">CCAR-P</a><a href="ccao-f-mock-exam.html">CCAO-F</a><span class="sep"></span><span class="lb">CCDV-P:</span>
+<a href="ccdv-p-mock-exam.html" aria-current="page">Thi thử</a>
+<a href="on-tap-ccdvp-140.html">Khóa ôn 140 câu</a>
+<a href="ccdv-p-bo-cu-mock-exam.html">Thi thử bộ cũ</a>
+<a href="on-tap-ccdvp-bo-cu-140.html">Khóa ôn bộ cũ</a>
+</div></nav>
 <header class="hero" id="hero">
   <div class="wrap">
     <div class="kicker">Luyện thi chứng chỉ · Đề luyện tập không chính thức</div>
@@ -875,7 +880,7 @@ function mergeSnapshot(snap) {
     if (!SYNC_PREFIXES.some(p => k.startsWith(p)) || typeof v !== "string") continue;
     const cur = localStorage.getItem(k);
     if (CCAR_SET_RE.test(k)) { if (newerAttempt(pj(cur), pj(v))) { localStorage.setItem(k, v); sets++; } }
-    else if (k === "ccarf-course" || k === "ccdvf-course" || k === "ccarp-course" || k === "ccdvp-course") localStorage.setItem(k, mergeCourse(cur, v));
+    else if (k === "ccarf-course" || k === "ccdvf-course" || k === "ccarp-course" || k === "ccdvp-course" || k === "ccdvp-old-course") localStorage.setItem(k, mergeCourse(cur, v));
     else if (k === KEY) { const [m, ad, ex] = mergeDvMock(cur, v); localStorage.setItem(k, m); added += ad; sets += ex; }
     else if (k === "ccarf-history") {
       const all = [...(pj(cur) || []), ...(pj(v) || [])].filter(x => x && x.at), seen = new Set();
