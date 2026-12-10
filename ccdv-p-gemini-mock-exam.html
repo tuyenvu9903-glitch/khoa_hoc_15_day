@@ -566,7 +566,7 @@ function renderResult() {
   const wrongIds = ex.ids.filter(id => ex.ans[id] && !isRight(byId.get(id), ex.ans[id]));
   const blank = ex.ids.filter(id => !ex.ans[id]);
   P.append(h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px" },
-    h("button", { class: "btn", onclick: () => { RV = null; view = "home"; renderExam(); window.scrollTo(0, 0); } }, "← Danh sách đề"),
+    h("a", { class: "btn", href: "ccdv-p-mock-exam.html", style: "text-decoration:none" }, "← Về trang CCDV-P"),
     h("button", { class: "btn primary", onclick: () => startExam(ex.set) }, ex.set === "R" ? "Làm đề ngẫu nhiên mới" : "Làm lại đề này")));
   P.append(h("div", { class: "card score" },
     h("div", {}, h("div", { class: "big " + (pass ? "pass" : "fail") }, String(r.score)), h("div", { class: "muted", style: "font-size:15px" }, "/ 1.000 điểm")),
@@ -1043,7 +1043,12 @@ if (S.exam && !S.exam.done && Date.now() >= S.exam.deadline) submitExam(true);
 if (S.exam && S.exam.done) view = "home";
 updatePills();
 setTab("exam");
-if (location.hash.startsWith("#sync=")) {
+if (location.hash === "#start" || location.hash.startsWith("#review=")) { /* mở từ thẻ Thi thử Gemini / Lịch sử điểm ở trang CCDV-P */
+  const hs = location.hash;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  if (hs === "#start") startExam("R");
+  else { const at = Number(hs.slice(8)), r = (S.results.R || []).find(x => x.at === at); if (r) openResult("R", r); }
+} else if (location.hash.startsWith("#sync=")) {
   const code = location.hash.slice(6);
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   importCode(code);

@@ -352,10 +352,12 @@ function courseStatus(ck = "ccdvp-course", total = QUESTIONS.filter(q => q.set <
   const done = nl && res.length >= nl;
   return { cls: done ? (R / N >= .7 ? "pass" : "fail") : "", text: `${res.length}/${nl || "?"} bài · đúng ${R}/${N}`, pill: `${res.length}/${nl || "?"} bài` };
 }
+const GEM_KEY = "ccdvg-mock.v1", GEM_PAGE = "ccdv-p-gemini-mock-exam.html";
+function geminiData() { try { return JSON.parse(localStorage.getItem(GEM_KEY)); } catch (e) { return null; } }
+function geminiResults() { const g = geminiData(); return (((g && g.results) || {}).R || []).filter(r => r && r.at); }
 function geminiMockStatus() { /* kết quả gần nhất của Thi thử Gemini (khóa lưu ccdvg-mock.v1) */
-  let g = null; try { g = JSON.parse(localStorage.getItem("ccdvg-mock.v1")); } catch (e) {}
-  const all = (((g && g.results) || {}).R || []).filter(r => r && r.at);
-  if (g && g.exam && !g.exam.done) return { cls: "", text: "Đang làm dở" };
+  const g = geminiData(), all = geminiResults();
+  if (g && g.exam && !g.exam.done) return { cls: "", text: "Đang làm dở", go: "Làm tiếp →" };
   if (!all.length) return { cls: "", text: "Chưa làm · 1 đề 70 câu" };
   const r = all.reduce((a, b) => (b.at > a.at ? b : a));
   return { cls: r.score >= PASS ? "pass" : "fail", text: `Lần gần nhất: ${r.score} điểm · ${r.correct}/${r.total} · ${r.score >= PASS ? "Đạt" : "Chưa đạt"}` };
@@ -425,12 +427,14 @@ function renderHome() {
       h("a", { class: "set", href: "on-tap-ccdvp-gemini-140.html", style: "text-decoration:none" },
         h("h3", {}, "Khóa ôn 140 câu Gemini"), h("span", { class: "st " + gst.cls }, gst.text),
         h("span", { class: "desc" }, "Bộ 140 câu Gemini · 8 chương theo domain · đảo câu và đáp án")),
-      h("a", { class: "set", href: "ccdv-p-gemini-mock-exam.html", style: "text-decoration:none" },
+      h("a", { class: "set", href: GEM_PAGE + "#start", style: "text-decoration:none" },
         h("h3", {}, "Thi thử Gemini"), h("span", { class: "st " + gmt.cls }, gmt.text),
-        h("span", { class: "desc" }, "70 câu rút ngẫu nhiên từ 140 câu Gemini · đổi đề mỗi lần làm · 120 phút"))));
+        h("span", { class: "desc" }, "70 câu rút ngẫu nhiên từ 140 câu Gemini · đổi đề mỗi lần làm · 120 phút"),
+        h("span", { class: "go" }, gmt.go || "Bắt đầu →"))));
   // info + history
   const hist = [];
   for (const key of Object.keys(SETS)) for (const r of (S.results[key] || [])) hist.push({ key, ...r });
+  for (const r of geminiResults()) hist.push({ key: "G", gem: true, ...r });
   hist.sort((a, b) => b.at - a.at);
   P.append(syncCard());
   if (SY.scroll) { SY.scroll = false; setTimeout(() => document.getElementById("sync-card")?.scrollIntoView({ block: "center" }), 50); }
@@ -447,11 +451,11 @@ function renderHome() {
     h("div", { class: "card" },
       h("h3", { style: "font-size:18px;margin-bottom:8px" }, "Lịch sử điểm"),
       hist.length ? h("ul", { class: "hist" }, hist.slice(0, 10).map(r => h("li", {},
-        h("span", {}, `${SETS[r.key].name} · ${new Date(r.at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}`),
+        h("span", {}, `${r.gem ? "Thi thử Gemini" : SETS[r.key].name} · ${new Date(r.at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}`),
         h("span", { style: "display:flex;gap:6px;align-items:center" }, h("span", { class: "tag " + (r.score >= PASS ? "good" : "bad") }, `${r.score} · ${r.correct}/${r.total}`),
-          r.ids ? h("button", { class: "btn small", onclick: () => openResult(r.key, r) }, "Xem lại") : null))))
+          r.ids ? h("button", { class: "btn small", onclick: () => { if (r.gem) location.href = `${GEM_PAGE}#review=${r.at}`; else openResult(r.key, r); } }, "Xem lại") : null))))
         : h("p", { class: "muted", style: "font-size:16px" }, "Chưa có lần thi nào. Kết quả chỉ lưu trong trình duyệt này."),
-      hist.length ? h("button", { class: "btn ghost small", style: "margin-top:8px", onclick: () => { if (confirm("Xoá toàn bộ lịch sử điểm?")) { S.results = {}; save(); renderHome(); } } }, "Xoá lịch sử") : null)));
+      hist.length ? h("button", { class: "btn ghost small", style: "margin-top:8px", onclick: () => { if (confirm("Xoá toàn bộ lịch sử điểm?")) { S.results = {}; save(); const g = geminiData(); if (g) { g.results = {}; try { localStorage.setItem(GEM_KEY, JSON.stringify(g)); } catch (e) {} } renderHome(); } } }, "Xoá lịch sử") : null)));
 }
 function row(k, v) { return h("tr", {}, h("th", {}, k), h("td", {}, v)); }
 
