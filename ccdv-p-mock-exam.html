@@ -214,7 +214,7 @@ span.cuelab { display: inline-block; margin-left: .35em; font: 700 12px/1.4 var(
 <body>
 <style>
 .examtabs { background: #0c1628; border-bottom: 1px solid #2a3a58; font-family: "Lexend", "Segoe UI", Roboto, Arial, sans-serif; }
-.examtabs .in { max-width: 1160px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.examtabs .in { max-width: 1160px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-left, 0px)); display: flex; gap: 6px; align-items: center; overflow-x: auto; }
 .examtabs .lb { color: #8d9bb3; font: 500 13px "Source Sans 3", "Segoe UI", Arial, sans-serif; margin-right: 6px; white-space: nowrap; }
 .examtabs a { color: #c8d2e2; text-decoration: none; font-weight: 600; font-size: 15px; padding: 6px 16px; border-radius: 8px; white-space: nowrap; }
 .examtabs a:hover { background: #24375a; color: #fff; }
@@ -222,7 +222,10 @@ span.cuelab { display: inline-block; margin-left: .35em; font: 700 12px/1.4 var(
 @media print { .examtabs { display: none; } }
 .examtabs .sep { width: 1px; align-self: stretch; background: #2a3a58; margin: 2px 10px; flex: none; }
 </style>
-<nav class="examtabs" aria-label="Chọn kỳ thi"><div class="in"><span class="lb">Kỳ thi:</span><a href="ccar-f-mock-exam.html">CCAR-F</a><a href="ccdv-f-mock-exam.html">CCDV-F</a><a href="ccdv-p-mock-exam.html" aria-current="page">CCDV-P</a><a href="ccar-p-mock-exam.html">CCAR-P</a><a href="ccao-f-mock-exam.html">CCAO-F</a><span class="sep"></span><span class="lb">CCDV-P:</span><a href="ccdv-p-mock-exam.html" aria-current="page">Thi thử</a><a href="on-tap-ccdvp-140.html">Khóa ôn 140 câu</a><a href="ccdv-p-gemini-mock-exam.html">Thi thử Gemini</a><a href="on-tap-ccdvp-gemini-140.html">Khóa ôn 140 câu Gemini</a></div></nav>
+<nav class="examtabs" aria-label="Chọn kỳ thi"><div class="in"><span class="lb">Kỳ thi:</span><a href="ccar-f-mock-exam.html">CCAR-F</a><a href="ccdv-f-mock-exam.html">CCDV-F</a><a href="ccdv-p-mock-exam.html" aria-current="page">CCDV-P</a><a href="ccar-p-mock-exam.html">CCAR-P</a><a href="ccao-f-mock-exam.html">CCAO-F</a><span class="sep"></span><span class="lb">CCDV-P:</span>
+<a href="ccdv-p-mock-exam.html" aria-current="page">Thi thử</a>
+<a href="on-tap-ccdvp-140.html">Khóa ôn 140 câu</a>
+</div></nav>
 <header class="hero" id="hero">
   <div class="wrap">
     <div class="kicker">Luyện thi chứng chỉ · Đề luyện tập không chính thức</div>
@@ -341,13 +344,21 @@ function setTab(t) {
 }
 $("#tab-exam").onclick = () => setTab("exam");
 
-function courseStatus() {
-  let c = null; try { c = JSON.parse(localStorage.getItem("ccdvp-course")); } catch (e) {}
+function courseStatus(ck = "ccdvp-course", total = QUESTIONS.filter(q => q.set <= 2).length) {
+  let c = null; try { c = JSON.parse(localStorage.getItem(ck)); } catch (e) {}
   const res = Object.values((c && c.res) || {}), nl = (c && c.nl) || 0;
-  if (!res.length) return { cls: "", text: `Chưa học · ${QUESTIONS.filter(q => q.set <= 2).length} câu`, pill: "Chưa học" };
+  if (!res.length) return { cls: "", text: `Chưa học · ${total} câu`, pill: "Chưa học" };
   const R = res.reduce((s, x) => s + x.r, 0), N = res.reduce((s, x) => s + x.n, 0);
   const done = nl && res.length >= nl;
   return { cls: done ? (R / N >= .7 ? "pass" : "fail") : "", text: `${res.length}/${nl || "?"} bài · đúng ${R}/${N}`, pill: `${res.length}/${nl || "?"} bài` };
+}
+function geminiMockStatus() { /* kết quả gần nhất của Thi thử Gemini (khóa lưu ccdvg-mock.v1) */
+  let g = null; try { g = JSON.parse(localStorage.getItem("ccdvg-mock.v1")); } catch (e) {}
+  const all = Object.values((g && g.results) || {}).flat().filter(r => r && r.at);
+  if (g && g.exam && !g.exam.done) return { cls: "", text: "Đang làm dở" };
+  if (!all.length) return { cls: "", text: "Chưa làm · 3 đề (Đề 1 · Đề 2 · Final)" };
+  const r = all.reduce((a, b) => (b.at > a.at ? b : a));
+  return { cls: r.score >= PASS ? "pass" : "fail", text: `Lần gần nhất: ${r.score} điểm · ${r.correct}/${r.total} · ${r.score >= PASS ? "Đạt" : "Chưa đạt"}` };
 }
 function updatePills() { $("#pill-study").textContent = courseStatus().pill; }
 
@@ -405,12 +416,18 @@ function renderHome() {
     h("label", {}, sh, "Đảo thứ tự câu hỏi"),
     h("span", { class: "muted", style: "font-size:15px" }, "Thứ tự đáp án A–E giữ nguyên để khớp với phần giải thích.")));
 
-  const cst = courseStatus();
+  const cst = courseStatus(), gst = courseStatus("ccdvg-course", 140), gmt = geminiMockStatus();
   P.append(h("h2", { class: "section-title", style: "margin-top:26px" }, "Practice"),
     h("div", { class: "sets" },
       h("a", { class: "set", href: "on-tap-ccdvp-140.html", style: "text-decoration:none" },
         h("h3", {}, "Khóa ôn 140 câu"), h("span", { class: "st " + cst.cls }, cst.text),
-        h("span", { class: "desc" }, "8 chương theo domain · đảo câu và đáp án"))));
+        h("span", { class: "desc" }, "8 chương theo domain · đảo câu và đáp án")),
+      h("a", { class: "set", href: "on-tap-ccdvp-gemini-140.html", style: "text-decoration:none" },
+        h("h3", {}, "Khóa ôn 140 câu Gemini"), h("span", { class: "st " + gst.cls }, gst.text),
+        h("span", { class: "desc" }, "Bộ 140 câu Gemini · 8 chương theo domain · đảo câu và đáp án")),
+      h("a", { class: "set", href: "ccdv-p-gemini-mock-exam.html", style: "text-decoration:none" },
+        h("h3", {}, "Thi thử Gemini"), h("span", { class: "st " + gmt.cls }, gmt.text),
+        h("span", { class: "desc" }, "Đề 1 · Đề 2 · Đề Final từ bộ Gemini · 120 phút"))));
   // info + history
   const hist = [];
   for (const key of Object.keys(SETS)) for (const r of (S.results[key] || [])) hist.push({ key, ...r });
