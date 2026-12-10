@@ -354,9 +354,9 @@ function courseStatus(ck = "ccdvp-course", total = QUESTIONS.filter(q => q.set <
 }
 function geminiMockStatus() { /* kết quả gần nhất của Thi thử Gemini (khóa lưu ccdvg-mock.v1) */
   let g = null; try { g = JSON.parse(localStorage.getItem("ccdvg-mock.v1")); } catch (e) {}
-  const all = Object.values((g && g.results) || {}).flat().filter(r => r && r.at);
+  const all = (((g && g.results) || {}).R || []).filter(r => r && r.at);
   if (g && g.exam && !g.exam.done) return { cls: "", text: "Đang làm dở" };
-  if (!all.length) return { cls: "", text: "Chưa làm · 3 đề (Đề 1 · Đề 2 · Final)" };
+  if (!all.length) return { cls: "", text: "Chưa làm · 1 đề 70 câu" };
   const r = all.reduce((a, b) => (b.at > a.at ? b : a));
   return { cls: r.score >= PASS ? "pass" : "fail", text: `Lần gần nhất: ${r.score} điểm · ${r.correct}/${r.total} · ${r.score >= PASS ? "Đạt" : "Chưa đạt"}` };
 }
@@ -427,7 +427,7 @@ function renderHome() {
         h("span", { class: "desc" }, "Bộ 140 câu Gemini · 8 chương theo domain · đảo câu và đáp án")),
       h("a", { class: "set", href: "ccdv-p-gemini-mock-exam.html", style: "text-decoration:none" },
         h("h3", {}, "Thi thử Gemini"), h("span", { class: "st " + gmt.cls }, gmt.text),
-        h("span", { class: "desc" }, "Đề 1 · Đề 2 · Đề Final từ bộ Gemini · 120 phút"))));
+        h("span", { class: "desc" }, "70 câu rút ngẫu nhiên từ 140 câu Gemini · đổi đề mỗi lần làm · 120 phút"))));
   // info + history
   const hist = [];
   for (const key of Object.keys(SETS)) for (const r of (S.results[key] || [])) hist.push({ key, ...r });

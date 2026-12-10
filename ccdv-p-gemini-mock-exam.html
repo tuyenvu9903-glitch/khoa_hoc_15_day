@@ -230,15 +230,15 @@ span.cuelab { display: inline-block; margin-left: .35em; font: 700 12px/1.4 var(
   <div class="wrap">
     <div class="kicker">Luyện thi chứng chỉ · Đề luyện tập không chính thức</div>
     <h1>Đề thi thử CCDV-P · bộ Gemini</h1>
-    <p class="lead">Claude Certified Developer – Professional. 140 câu theo tình huống (Đề 1 và Đề 2 từ bộ Gemini), không phải câu hỏi thi thật. Câu hỏi bằng tiếng Anh, giải thích bằng tiếng Việt. Mỗi đề 70 câu; Đề Final rút ngẫu nhiên 70 câu từ cả 140 câu theo tỉ trọng domain.</p>
+    <p class="lead">Claude Certified Developer – Professional. Một đề duy nhất gồm 70 câu, rút ngẫu nhiên từ 140 câu tình huống của bộ Gemini theo tỉ trọng domain; mỗi lần làm là một đề mới. Không phải câu hỏi thi thật. Câu hỏi bằng tiếng Anh, giải thích bằng tiếng Việt.</p>
     <div class="stats">
       <div><b>140</b><span>câu hỏi</span></div>
-      <div><b>3</b><span>đề (Đề 1 · Đề 2 · Final)</span></div>
+      <div><b>70</b><span>câu mỗi đề (rút từ 140)</span></div>
       <div><b>12</b><span>câu chọn nhiều</span></div>
       <div><b>720</b><span>điểm để đạt</span></div>
     </div>
     <div class="tabs" role="tablist" aria-label="Chế độ">
-      <button class="tab" role="tab" id="tab-exam" aria-controls="panel-exam" aria-selected="true">Thi thử <span class="pill" id="pill-exam">3 đề</span></button>
+      <button class="tab" role="tab" id="tab-exam" aria-controls="panel-exam" aria-selected="true">Thi thử <span class="pill" id="pill-exam">1 đề</span></button>
       <a class="tab" id="tab-study" href="on-tap-ccdvp-gemini-140.html" style="text-decoration:none">Khóa ôn 140 câu <span class="pill" id="pill-study">Chưa học</span></a>
     </div>
   </div>
@@ -323,9 +323,7 @@ const scaled = (c, t) => Math.round(100 + 900 * (t ? c / t : 0));
 const shuffled = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const SETS = {
-  "1": { name: "Đề 1", desc: "70 câu của Đề 1 (Clarion → Brightwell)", ids: () => QUESTIONS.filter(q => q.set === 1).map(q => q.id) },
-  "2": { name: "Đề 2", desc: "70 câu của Đề 2 (ClearVault → CoreForge)", ids: () => QUESTIONS.filter(q => q.set === 2).map(q => q.id) },
-  "R": { name: "Đề Final", desc: "70 câu rút ngẫu nhiên từ 140 câu theo tỉ trọng domain · đổi đề mỗi lần làm", ids: () => shuffled(Object.entries({"1": 12, "2": 14, "3": 8, "4": 7, "5": 8, "6": 6, "7": 8, "8": 7}).flatMap(([d, n]) => shuffled(QUESTIONS.filter(q => q.ch === +d).map(q => q.id)).slice(0, n))) },
+  "R": { name: "Đề thi thử Gemini", desc: "70 câu rút ngẫu nhiên từ 140 câu Gemini theo tỉ trọng domain · đổi đề mỗi lần làm", ids: () => shuffled(Object.entries({"1": 12, "2": 14, "3": 8, "4": 7, "5": 8, "6": 6, "7": 8, "8": 7}).flatMap(([d, n]) => shuffled(QUESTIONS.filter(q => q.ch === +d).map(q => q.id)).slice(0, n))) },
 };
 const DOM_CH = {"Kiến trúc & điều phối agent nâng cao": 1, "Tích hợp production, độ tin cậy & grounding": 2, "Observability & giám sát production": 3, "Debug nâng cao & xử lý sự cố": 4, "Kỹ thuật đánh giá & đảm bảo chất lượng": 5, "Tối ưu chi phí & độ trễ": 6, "Guardrail runtime & bảo mật": 7, "Vận hành đội agent cho phát triển phần mềm": 8};
 const SET_LABEL = s => s === 1 ? "Đề 1" : "Đề 2";
@@ -403,17 +401,12 @@ function renderHome() {
   const lastR = Object.keys(SETS).map(k => [k, (S.results[k] || [])[0]]).filter(([, r]) => r && r.ids);
   if (lastR.length) P.append(h("div", { class: "opts-row" }, h("span", { class: "muted", style: "font-size:15px" }, "Xem lại kết quả gần nhất:"),
     lastR.map(([k, r]) => h("button", { class: "btn small", onclick: () => openResult(k, r) }, `${SETS[k].name} · ${r.score}`))));
-  const sh = h("input", { type: "checkbox", id: "opt-shuffle" }); sh.checked = !!S.shuffle;
-  sh.onchange = () => { S.shuffle = sh.checked; save(); };
-  P.append(h("div", { class: "opts-row" },
-    h("label", {}, sh, "Đảo thứ tự câu hỏi"),
-    h("span", { class: "muted", style: "font-size:15px" }, "Thứ tự đáp án A–E giữ nguyên để khớp với phần giải thích.")));
 
   const cst = courseStatus();
   P.append(h("h2", { class: "section-title", style: "margin-top:26px" }, "Practice"),
     h("div", { class: "sets" },
       h("a", { class: "set", href: "on-tap-ccdvp-gemini-140.html", style: "text-decoration:none" },
-        h("h3", {}, "Khóa ôn 140 câu"), h("span", { class: "st " + cst.cls }, cst.text),
+        h("h3", {}, "Khóa ôn 140 câu Gemini"), h("span", { class: "st " + cst.cls }, cst.text),
         h("span", { class: "desc" }, "8 chương theo domain · đảo câu và đáp án"))));
   // info + history
   const hist = [];
