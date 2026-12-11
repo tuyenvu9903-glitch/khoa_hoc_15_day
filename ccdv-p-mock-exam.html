@@ -418,18 +418,18 @@ function renderHome() {
     h("label", {}, sh, "Đảo thứ tự câu hỏi"),
     h("span", { class: "muted", style: "font-size:15px" }, "Thứ tự đáp án A–E giữ nguyên để khớp với phần giải thích.")));
 
-  const cst = courseStatus(), gst = courseStatus("ccdvg-course", 140), gmt = geminiMockStatus();
+  const cst = courseStatus(), gst = courseStatus("ccdvg-course", 142), gmt = geminiMockStatus();
   P.append(h("h2", { class: "section-title", style: "margin-top:26px" }, "Practice"),
     h("div", { class: "sets" },
       h("a", { class: "set", href: "on-tap-ccdvp-140.html", style: "text-decoration:none" },
         h("h3", {}, "Khóa ôn 140 câu"), h("span", { class: "st " + cst.cls }, cst.text),
         h("span", { class: "desc" }, "8 chương theo domain · đảo câu và đáp án")),
       h("a", { class: "set", href: "on-tap-ccdvp-gemini-140.html", style: "text-decoration:none" },
-        h("h3", {}, "Khóa ôn 140 câu Gemini"), h("span", { class: "st " + gst.cls }, gst.text),
-        h("span", { class: "desc" }, "Bộ 140 câu Gemini · 8 chương theo domain · đảo câu và đáp án")),
+        h("h3", {}, "Khóa ôn 142 câu Gemini"), h("span", { class: "st " + gst.cls }, gst.text),
+        h("span", { class: "desc" }, "Bộ 142 câu Gemini · 8 chương theo domain · đảo câu và đáp án")),
       h("a", { class: "set", href: GEM_PAGE + "#start", style: "text-decoration:none" },
         h("h3", {}, "Thi thử Gemini"), h("span", { class: "st " + gmt.cls }, gmt.text),
-        h("span", { class: "desc" }, "70 câu rút ngẫu nhiên từ 140 câu Gemini · đổi đề mỗi lần làm · 120 phút"),
+        h("span", { class: "desc" }, "70 câu rút ngẫu nhiên từ 142 câu Gemini · đổi đề mỗi lần làm · 120 phút"),
         h("span", { class: "go" }, gmt.go || "Bắt đầu →"))));
   // info + history
   const hist = [];
