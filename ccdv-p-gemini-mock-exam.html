@@ -871,7 +871,7 @@ function mergeSnapshot(snap) {
     if (!SYNC_PREFIXES.some(p => k.startsWith(p)) || typeof v !== "string") continue;
     const cur = localStorage.getItem(k);
     if (CCAR_SET_RE.test(k)) { if (newerAttempt(pj(cur), pj(v))) { localStorage.setItem(k, v); sets++; } }
-    else if (k === "ccarf-course" || k === "ccdvf-course" || k === "ccarp-course" || k === "ccdvp-course" || k === "ccdvg-course") localStorage.setItem(k, mergeCourse(cur, v));
+    else if (k === "ccarf-course" || k === "ccdvf-course" || k === "ccarp-course" || k === "ccdvp-course.v2" || k === "ccdvg-course") localStorage.setItem(k, mergeCourse(cur, v));
     else if (k === KEY) { const [m, ad, ex] = mergeDvMock(cur, v); localStorage.setItem(k, m); added += ad; sets += ex; }
     else if (k === "ccarf-history") {
       const all = [...(pj(cur) || []), ...(pj(v) || [])].filter(x => x && x.at), seen = new Set();
